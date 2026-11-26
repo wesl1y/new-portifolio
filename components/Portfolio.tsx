@@ -1,21 +1,82 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { profile, projects, type Project } from "@/data/portfolio";
+import type { Project } from "@/data/portfolio";
+import ThemeToggle from "@/components/ThemeToggle";
+import ScrambleName from "@/components/ScrambleName";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const navItems = [
-  { href: "#projetos", label: "Projetos" },
-  { href: "#sobre", label: "Sobre" },
-  { href: "#experiencia", label: "Experiência" },
-  { href: "#contato", label: "Contato" },
+  { href: "#projetos" },
+  { href: "#sobre" },
+  { href: "#experiencia" },
+  { href: "#contato" },
 ];
 
-function ProjectArtwork({ project }: { project: Project }) {
+const keyboardRows = [
+  ["esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "del"],
+  ["tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\"],
+  ["caps", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "return"],
+  ["shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "shift"],
+  ["fn", "ctrl", "opt", "cmd", "space", "cmd", "opt", "←", "↑", "↓", "→"],
+];
+
+function HeroLaptop() {
+  const { copy, profile, projects } = useLanguage();
   return (
-    <div className={`project-art project-art--${project.art}`} aria-label={`Arte abstrata conceitual para ${project.name}`} role="img">
+    <div className="laptop-scene" role="img" aria-label={copy.laptop}>
+      <div className="laptop-ambient" aria-hidden="true" />
+      <div className="laptop-device" aria-hidden="true">
+        <div className="laptop-lid">
+          <div className="laptop-display-shell">
+            <span className="laptop-camera" />
+            <div className="laptop-display">
+              <div className="laptop-editor-bar">
+                <span className="laptop-editor-dots"><i /><i /><i /></span>
+                <span>portfolio.tsx</span>
+                <span className="laptop-editor-plus">+</span>
+              </div>
+              <div className="laptop-code">
+                <div><span className="code-number">01</span><span className="code-violet">const</span> <span className="code-light">portfolio</span> <span className="code-muted">=</span> <span className="code-light">{'{'}</span></div>
+                <div><span className="code-number">02</span><span className="code-indent" /><span className="code-green">name</span><span className="code-muted">:</span> <span className="code-gold">&quot;{profile.name}&quot;</span><span className="code-muted">,</span></div>
+                <div><span className="code-number">03</span><span className="code-indent" /><span className="code-green">approach</span><span className="code-muted">:</span> <span className="code-gold">&quot;intention&quot;</span><span className="code-muted">,</span></div>
+                <div><span className="code-number">04</span><span className="code-indent" /><span className="code-green">interaction</span><span className="code-muted">:</span> <span className="code-gold">&quot;scroll&quot;</span><span className="code-muted">,</span></div>
+                <div><span className="code-number">05</span><span className="code-indent" /><span className="code-green">projects</span><span className="code-muted">:</span> <span className="code-violet">{projects.length}</span><span className="code-muted">,</span></div>
+                <div><span className="code-number">06</span><span className="code-light">{'}'}</span><span className="code-muted">;</span></div>
+                <div className="code-empty"><span className="code-number">07</span></div>
+                <div><span className="code-number">08</span><span className="code-violet">function</span> <span className="code-green">createExperience</span><span className="code-light">()</span> <span className="code-light">{'{'}</span></div>
+                <div><span className="code-number">09</span><span className="code-indent" /><span className="code-violet">return</span> <span className="code-green">portfolio</span><span className="code-muted">;</span></div>
+                <div><span className="code-number">10</span><span className="code-light">{'}'}</span><span className="code-caret" /></div>
+              </div>
+              <span className="laptop-display-shine" />
+            </div>
+          </div>
+          <div className="laptop-lid-back" />
+        </div>
+        <div className="laptop-base">
+          <div className="laptop-keyboard">
+            {keyboardRows.map((row, rowIndex) => (
+              <div className="laptop-key-row" key={rowIndex}>
+                {row.map((key, keyIndex) => <span className={`laptop-key ${key.length > 2 ? "laptop-key--wide" : ""} ${key === "space" ? "laptop-key--space" : ""}`} key={`${rowIndex}-${keyIndex}`}>{key === "space" ? "" : key}</span>)}
+              </div>
+            ))}
+          </div>
+          <div className="laptop-trackpad" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectArtwork({ project }: { project: Project }) {
+  const { copy } = useLanguage();
+  return (
+    <div className={`project-art project-art--${project.art}`} aria-label={`${copy.artLabel} ${project.name}`} role="img">
       <div className="art-grid" />
       <div className="art-halo" />
       <div className="art-panel art-panel--back" />
@@ -27,28 +88,42 @@ function ProjectArtwork({ project }: { project: Project }) {
       </div>
       <span className="art-cross art-cross--one">+</span>
       <span className="art-cross art-cross--two">+</span>
-      <span className="art-caption">VISUAL CONCEITUAL / IMAGEM REAL PENDENTE</span>
+      <span className="art-caption">{copy.artCaption}</span>
     </div>
   );
 }
 
+function TechnologyTags({ items, label }: { items: string[]; label: string }) {
+  if (!items.length) return null;
+  return <ul className="technology-tags" aria-label={label}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
+}
+
+function ResumeLink() {
+  const { copy, profile } = useLanguage();
+  return <a className="resume-link" href={profile.resume} download="Weslly-Vitor-CV-PT.pdf" aria-label={copy.resumeLabel}>{copy.resume} <span>{copy.resumeFormat}</span></a>;
+}
+
 function ProjectCard({ project }: { project: Project }) {
+  const { copy } = useLanguage();
   return (
-    <article className="project-card">
+    <article className="project-card" aria-labelledby={`project-${project.slug}`}>
       <div className="project-card-top">
-        <span>Projeto selecionado</span>
-        <span>Estudo de caso em preparação</span>
+        <span>{project.context}</span>
+        <span>{project.category}</span>
       </div>
       <ProjectArtwork project={project} />
-      <div className="project-card-bottom">
-        <h3>{project.name}</h3>
-        <span>Conteúdo e imagens reais a adicionar</span>
+      <div className="project-card-content">
+        <h3 id={`project-${project.slug}`}>{project.name}</h3>
+        <p className={project.pending ? "project-description project-description--pending" : "project-description"}>{project.description}</p>
+        {project.impact && <p className="project-impact">{project.impact}</p>}
+        <TechnologyTags items={project.technologies} label={`${copy.technologies}: ${project.name}`} />
       </div>
     </article>
   );
 }
 
 export default function Portfolio() {
+  const { locale, copy, profile, projects, experiences, education, skillGroups } = useLanguage();
   const rootRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const projectsRef = useRef<HTMLElement>(null);
@@ -90,21 +165,29 @@ export default function Portfolio() {
         gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
 
+        const laptop = root.querySelector<HTMLElement>(".laptop-device");
+        const baseAngle = laptop ? Number.parseFloat(getComputedStyle(laptop).getPropertyValue("--laptop-base-angle")) : 58;
+        // Opposite directions along equal planes meet exactly after a half turn.
+        const closedLidAngle = baseAngle - 180;
         const heroTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: hero,
             start: "top top",
-            end: "+=110%",
+            end: "+=180%",
             scrub: 1,
             pin: true,
             anticipatePin: 1,
           },
         });
         heroTimeline
-          .to(".hero-name", { yPercent: -18, scale: 0.86, opacity: 0.34, ease: "none" }, 0)
-          .to(".hero-orbit", { scale: 1.95, rotation: 36, xPercent: 12, ease: "none" }, 0)
-          .to(".hero-bottom", { y: -80, opacity: 0, ease: "none" }, 0)
-          .to(".hero-eyebrow", { y: -50, opacity: 0, ease: "none" }, 0);
+          .to(".laptop-lid", { rotationX: -25, duration: 0.27, ease: "none" }, 0)
+          .to(".laptop-device", { rotationY: -4, rotationZ: 1, scale: 0.98, duration: 0.27, ease: "none" }, 0)
+          .to(".laptop-lid", { rotationX: -82, duration: 0.56, ease: "none" }, 0.27)
+          .to(".laptop-device", { rotationY: -16, rotationZ: 5, xPercent: 5, yPercent: -8, scale: 0.86, duration: 0.56, ease: "none" }, 0.27)
+          .to(".laptop-lid", { rotationX: closedLidAngle, duration: 0.17, ease: "none" }, 0.83)
+          .to(".laptop-device", { rotationY: -19, rotationZ: 7, xPercent: 11, yPercent: -20, scale: 0.76, duration: 0.17, ease: "none" }, 0.83)
+          .to(".hero-name, .hero-role", { opacity: 0, yPercent: -14, ease: "none", duration: 0.75 }, 0)
+          .to(".hero-bottom", { opacity: 0, y: 18, ease: "none", duration: 0.5 }, 0);
 
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
           gsap.fromTo(
@@ -188,118 +271,161 @@ export default function Portfolio() {
     return () => document.body.classList.remove("menu-open");
   }, [menuOpen]);
 
+  useEffect(() => {
+    // Recalculate section positions after translated text changes its height.
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(frame);
+  }, [locale]);
+
   return (
     <main ref={rootRef} id="top">
       <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="Wesley Vitor, voltar ao início" onClick={() => setMenuOpen(false)}>
-          <span className="brand-symbol">W<span className="brand-slash">/</span>V</span>
-          <span className="brand-text">Wesley Vitor</span>
+        <a className="brand" href="#top" aria-label={`${profile.name} — ${copy.backToTop}`} onClick={() => setMenuOpen(false)}>
+          <span className="brand-symbol">W/V</span>
+          <span className="brand-text">{profile.name}</span>
         </a>
-        <span className="header-note">Portfólio / 2026</span>
-        <nav className={`site-nav ${menuOpen ? "site-nav--open" : ""}`} aria-label="Navegação principal">
-          {navItems.map((item) => (
-            <a href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
-          ))}
-        </nav>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((value) => !value)}
-        >
-          <span />
-          <span />
-        </button>
+        <span className="header-note">{copy.portfolio}</span>
+        <div className="header-actions">
+          <nav className={`site-nav ${menuOpen ? "site-nav--open" : ""}`} aria-label={copy.navigation}>
+            {navItems.map((item, index) => (
+              <a href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{copy.nav[index]}</a>
+            ))}
+          </nav>
+          <ThemeToggle />
+          <LanguageToggle />
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={menuOpen ? copy.closeMenu : copy.openMenu}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
       <section className="hero" ref={heroRef} aria-labelledby="hero-heading">
         <div className="hero-grid" aria-hidden="true" />
-        <div className="hero-orbit" aria-hidden="true"><span /><span /><span /></div>
+        <HeroLaptop />
         <div className="hero-content">
-          <p className="hero-eyebrow"><span className="eyebrow-dot" /> Experiências digitais em movimento</p>
-          <h1 id="hero-heading" className="hero-name"><span>Wesley</span><span className="outline-name">Vitor<span className="name-period">.</span></span></h1>
+          <ScrambleName />
+          <p className="hero-role">{profile.role}<span>{profile.focus}</span></p>
           <div className="hero-bottom">
-            <p>Uma apresentação pessoal guiada<br />por ritmo, gesto e descoberta.</p>
-            <a href="#manifesto" className="scroll-cue"><span className="scroll-cue-line" /> Role para explorar</a>
+            <a href="#manifesto" className="scroll-cue"><span className="scroll-cue-line" /> {copy.scrollCue}</a>
           </div>
         </div>
-        <div className="hero-side-label">DESIGN / CÓDIGO / MOVIMENTO</div>
       </section>
 
       <section className="manifesto" id="manifesto" aria-labelledby="manifesto-heading">
-        <div className="section-overline"><span>Ideia</span><span>Do gesto à experiência</span></div>
+        <div className="section-overline"><span>{copy.focus}</span><span>{copy.focusDetail}</span></div>
         <div className="manifesto-body">
-          <p className="manifesto-small" data-reveal>O scroll deixa de ser caminho.<br />Ele se torna parte da história.</p>
-          <h2 id="manifesto-heading" data-reveal>Interfaces<br />que têm <em>ritmo.</em></h2>
-          <div className="manifesto-mark" data-parallax aria-hidden="true"><span>+</span></div>
+          <p className="manifesto-small" data-reveal>{copy.manifesto}</p>
+          <h2 id="manifesto-heading" data-reveal>{copy.manifestoHeading[0]}<br />{copy.manifestoHeading[1]}<br /><em>{copy.manifestoHeading[2]}</em></h2>
+          <div className="manifesto-mark" data-parallax aria-hidden="true"><span>W</span><span>V</span></div>
         </div>
-        <div className="manifesto-footer"><span>Explore os projetos</span><span className="line-indicator" /></div>
+        <div className="manifesto-footer"><span>{copy.exploreProjects}</span><span className="line-indicator" /></div>
       </section>
 
       <section className="projects-section" id="projetos" ref={projectsRef} aria-labelledby="projects-heading">
         <div className="projects-header">
           <div>
-            <p className="section-kicker">Seleção de projetos</p>
-            <h2 id="projects-heading">Trabalhos em <em>foco.</em></h2>
+            <p className="section-kicker">{copy.selectedProjects}</p>
+            <h2 id="projects-heading">{copy.projectsHeading[0]} <em>{copy.projectsHeading[1]}</em></h2>
           </div>
-          <p>Quatro projetos para conhecer.<br />Os estudos de caso completos serão adicionados em breve.</p>
+          <p>{copy.projectsIntro}</p>
         </div>
         <div className="projects-viewport">
           <div className="projects-track" ref={trackRef}>
             {projects.map((project) => <ProjectCard project={project} key={project.slug} />)}
           </div>
         </div>
-        <div className="projects-bottom"><span>Role para explorar a seleção</span><span className="projects-progress"><span ref={projectProgressRef} /></span><span>{projects.length} projetos</span></div>
+        <div className="projects-bottom"><span>{copy.projectScroll}</span><span className="projects-progress"><span ref={projectProgressRef} /></span><span>{projects.length} {copy.projectCount}</span></div>
       </section>
 
       <section className="about-section" id="sobre" aria-labelledby="about-heading">
-        <div className="about-top"><span>Sobre</span><span>Uma perspectiva pessoal</span></div>
+        <div className="about-top"><span>{copy.about}</span><span>{copy.perspective}</span></div>
         <div className="about-layout">
-          <div className="about-stamp" data-parallax aria-hidden="true"><span>W</span><span>V</span></div>
+          <figure className="about-portrait" data-parallax>
+            <Image
+              src="/images/weslly-vitor-portrait.png"
+              alt={copy.portraitAlt}
+              fill
+              sizes="(max-width: 620px) calc(100vw - 48px), (max-width: 899px) 36vw, 38vw"
+              unoptimized
+            />
+          </figure>
           <div className="about-copy">
-            <p className="section-kicker" data-reveal>Olá, eu sou</p>
-            <h2 id="about-heading" data-reveal>Wesley<br /><i>Vitor.</i></h2>
-            <p className="about-lead" data-reveal>Este espaço reúne projetos, trajetória e uma ideia simples: cada interação pode ter intenção.</p>
-            <p className="about-note" data-reveal>O conteúdo pessoal detalhado será incluído após a definição da biografia e dos materiais reais do portfólio.</p>
+            <p className="section-kicker" data-reveal>{copy.hello}</p>
+            <h2 id="about-heading" data-reveal>{profile.firstName}<br /><i>{profile.lastName}.</i></h2>
+            <p className="about-full-name" data-reveal>{profile.fullName}</p>
+            <p className="about-lead" data-reveal>{profile.introduction}</p>
+            <p className="about-note" data-reveal>{profile.biography}</p>
+            <p className="about-note" data-reveal>{profile.approach}</p>
+            <div className="about-location" data-reveal><span>{profile.location}</span><span>{profile.availability}</span></div>
+            <div className="about-actions" data-reveal><ResumeLink /><a className="text-link" href="#formacao">{copy.educationLink}</a></div>
           </div>
         </div>
-        <div className="about-bottom"><span>Construindo experiências com presença.</span><span>W / V</span></div>
+        <div className="about-bottom"><span>{copy.aboutFooter}</span><span>W / V</span></div>
       </section>
 
       <section className="experience-section" id="experiencia" aria-labelledby="experience-heading">
-        <div className="section-overline"><span>Experiência</span><span>Trajetória profissional</span></div>
+        <div className="section-overline"><span>{copy.experience}</span><span>{copy.career}</span></div>
         <div className="experience-layout">
-          <h2 id="experience-heading" data-reveal>O caminho<br />até <em>aqui.</em></h2>
-          <div className="experience-content" data-reveal>
-            <span className="experience-symbol" aria-hidden="true">✳</span>
-            <h3>Histórico em atualização</h3>
-            <p>As experiências profissionais serão apresentadas aqui com cargos, organizações, períodos e contribuições confirmadas.</p>
-            <div className="experience-fields" aria-label="Campos pendentes do histórico profissional">
-              <span>Cargo</span><span>Organização</span><span>Período</span>
-            </div>
+          <div className="experience-intro">
+            <h2 id="experience-heading" data-reveal>{copy.experienceHeading[0]}<br />{copy.experienceHeading[1]} <em>{copy.experienceHeading[2]}</em></h2>
+            <p data-reveal>{copy.experienceIntro}</p>
+            <div data-reveal><ResumeLink /></div>
           </div>
+          <div className="experience-list">
+            {experiences.map((experience) => (
+              <article className="experience-item" key={experience.id} data-reveal>
+                <div className="experience-meta"><span>{experience.period}</span><span>{experience.location}</span></div>
+                <h3>{experience.role}</h3>
+                <p className="experience-organization">{experience.organization}</p>
+                <ul className="experience-contributions">{experience.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}</ul>
+                <TechnologyTags items={experience.technologies} label={`${copy.skills} ${experience.organization}`} />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="credentials-section" id="formacao" aria-labelledby="credentials-heading">
+        <div className="section-overline"><span>{copy.technical}</span><span>{copy.educationAndSkills}</span></div>
+        <div className="credentials-header">
+          <h2 id="credentials-heading" data-reveal>{copy.credentialsHeading[0]}<br /><em>{copy.credentialsHeading[1]}</em></h2>
+          <p data-reveal>{copy.credentialsIntro}</p>
+        </div>
+        <article className="education-card" data-reveal>
+          <div><p className="section-kicker">{copy.education}</p><h3>{education.course}</h3><p className="education-institution">{education.institution} · {education.location}</p><p className="education-period">{education.period}</p></div>
+          <div className="education-details"><p><span>{copy.thesis}</span>{education.thesis}</p><p><span>{copy.extension}</span>{education.extension.join(" · ")}</p></div>
+        </article>
+        <div className="skills-grid">
+          {skillGroups.map((group) => <article className="skill-card" key={group.id} data-reveal><h3>{group.title}</h3><ul>{group.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul></article>)}
         </div>
       </section>
 
       <section className="contact-section" id="contato" aria-labelledby="contact-heading">
         <div className="contact-orbit" data-parallax aria-hidden="true" />
-        <div className="contact-top"><span>Contato</span><span>Próximo capítulo</span></div>
-        <p className="contact-intro" data-reveal>Tem uma ideia em mente?</p>
-        <h2 id="contact-heading" data-reveal>Vamos<br /><em>conversar.</em></h2>
+        <div className="contact-top"><span>{copy.contact}</span><span>{copy.nextChapter}</span></div>
+        <p className="contact-intro" data-reveal>{copy.contactIntro}</p>
+        <h2 id="contact-heading" data-reveal>{copy.contactHeading[0]}<br /><em>{copy.contactHeading[1]}</em></h2>
         <div className="contact-bottom" data-reveal>
-          {profile.email ? (
+          <div className="contact-details">
             <a className="contact-link" href={`mailto:${profile.email}`}>{profile.email}</a>
-          ) : (
-            <span className="contact-pending">Canal de contato em atualização</span>
-          )}
+            <a className="contact-phone" href={`tel:${profile.phoneHref}`}>{profile.phone}</a>
+            <p>{profile.location}<br />{profile.availability}</p>
+          </div>
           <div className="social-links">
+            <ResumeLink />
             {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
             {profile.github && <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>}
           </div>
         </div>
-        <footer className="site-footer"><span>© 2026 {profile.name}</span><a href="#top">Voltar ao início</a><span>Feito para explorar.</span></footer>
+        <footer className="site-footer"><span>© 2026 {profile.name}</span><a href="#top">{copy.backToTop}</a><span>{copy.footer}</span></footer>
       </section>
     </main>
   );
