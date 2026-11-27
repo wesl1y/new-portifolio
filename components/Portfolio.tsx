@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,6 +10,9 @@ import ThemeToggle from "@/components/ThemeToggle";
 import ScrambleName from "@/components/ScrambleName";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/LanguageProvider";
+import ProjectGallery from "@/components/ProjectGallery";
+import ProjectDetails from "@/components/ProjectDetails";
+import { projectMedia } from "@/data/project-media";
 
 const navItems = [
   { href: "#projetos" },
@@ -73,8 +76,10 @@ function HeroLaptop() {
   );
 }
 
-function ProjectArtwork({ project }: { project: Project }) {
+function ProjectArtwork({ project, onGalleryOpenChange }: { project: Project; onGalleryOpenChange: (open: boolean) => void }) {
   const { copy } = useLanguage();
+  const media = projectMedia[project.slug];
+  if (media?.screenshots.length) return <ProjectGallery projectName={project.name} screenshots={media.screenshots} demo={media.demo} onOpenChange={onGalleryOpenChange} />;
   return (
     <div className={`project-art project-art--${project.art}`} aria-label={`${copy.artLabel} ${project.name}`} role="img">
       <div className="art-grid" />
@@ -98,12 +103,24 @@ function TechnologyTags({ items, label }: { items: string[]; label: string }) {
   return <ul className="technology-tags" aria-label={label}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 }
 
-function ResumeLink() {
-  const { copy, profile } = useLanguage();
-  return <a className="resume-link" href={profile.resume} download="Weslly-Vitor-CV-PT.pdf" aria-label={copy.resumeLabel}>{copy.resume} <span>{copy.resumeFormat}</span></a>;
+function ResumeLinks() {
+  const { copy, profile, locale } = useLanguage();
+  const versions = {
+    en: { href: profile.resumeEnglish, filename: "Weslly-Vitor-CV-EN.pdf", title: copy.resumeEnglish, format: copy.resumeEnglishFormat, label: copy.resumeEnglishLabel, language: "en" },
+    pt: { href: profile.resume, filename: "Weslly-Vitor-CV-PT.pdf", title: copy.resumePortuguese, format: copy.resumeFormat, label: copy.resumeLabel, language: "pt-BR" },
+  };
+  const order = locale === "en" ? ["en", "pt"] as const : ["pt", "en"] as const;
+  return (
+    <div className="resume-links" role="group" aria-label={copy.resume}>
+      {order.map((language) => {
+        const version = versions[language];
+        return <a key={language} className="resume-link" href={version.href} download={version.filename} hrefLang={version.language} type="application/pdf" aria-label={version.label}>{version.title} <span>{version.format}</span></a>;
+      })}
+    </div>
+  );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, onGalleryOpenChange }: { project: Project; onGalleryOpenChange: (open: boolean) => void }) {
   const { copy } = useLanguage();
   return (
     <article className="project-card" aria-labelledby={`project-${project.slug}`}>
@@ -111,9 +128,12 @@ function ProjectCard({ project }: { project: Project }) {
         <span>{project.context}</span>
         <span>{project.category}</span>
       </div>
-      <ProjectArtwork project={project} />
+      <ProjectArtwork project={project} onGalleryOpenChange={onGalleryOpenChange} />
       <div className="project-card-content">
-        <h3 id={`project-${project.slug}`}>{project.name}</h3>
+        {project.details?.length ? <div className="project-title-row">
+          <h3 id={`project-${project.slug}`}>{project.name}</h3>
+          <ProjectDetails project={project} onOpenChange={onGalleryOpenChange} />
+        </div> : <h3 id={`project-${project.slug}`}>{project.name}</h3>}
         <p className={project.pending ? "project-description project-description--pending" : "project-description"}>{project.description}</p>
         {project.impact && <p className="project-impact">{project.impact}</p>}
         <TechnologyTags items={project.technologies} label={`${copy.technologies}: ${project.name}`} />
@@ -130,7 +150,13 @@ export default function Portfolio() {
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const projectProgressRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const onGalleryOpenChange = useCallback((open: boolean) => {
+    if (open) lenisRef.current?.stop();
+    else lenisRef.current?.start();
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -159,6 +185,8 @@ export default function Portfolio() {
         if (!context.conditions?.motion) return;
 
         const lenis = new Lenis({ lerp: 0.095, smoothWheel: true, anchors: true });
+        lenisRef.current = lenis;
+        if (document.querySelector("dialog[open]")) lenis.stop();
         const updateScrollTrigger = () => ScrollTrigger.update();
         const tick = (time: number) => lenis.raf(time * 1000);
         lenis.on("scroll", updateScrollTrigger);
@@ -255,6 +283,7 @@ export default function Portfolio() {
           gsap.ticker.remove(tick);
           lenis.off("scroll", updateScrollTrigger);
           lenis.destroy();
+          if (lenisRef.current === lenis) lenisRef.current = null;
         };
       },
       root,
@@ -339,7 +368,7 @@ export default function Portfolio() {
         </div>
         <div className="projects-viewport">
           <div className="projects-track" ref={trackRef}>
-            {projects.map((project) => <ProjectCard project={project} key={project.slug} />)}
+            {projects.map((project) => <ProjectCard project={project} key={project.slug} onGalleryOpenChange={onGalleryOpenChange} />)}
           </div>
         </div>
         <div className="projects-bottom"><span>{copy.projectScroll}</span><span className="projects-progress"><span ref={projectProgressRef} /></span><span>{projects.length} {copy.projectCount}</span></div>
@@ -365,7 +394,7 @@ export default function Portfolio() {
             <p className="about-note" data-reveal>{profile.biography}</p>
             <p className="about-note" data-reveal>{profile.approach}</p>
             <div className="about-location" data-reveal><span>{profile.location}</span><span>{profile.availability}</span></div>
-            <div className="about-actions" data-reveal><ResumeLink /><a className="text-link" href="#formacao">{copy.educationLink}</a></div>
+            <div className="about-actions" data-reveal><ResumeLinks /><a className="text-link" href="#formacao">{copy.educationLink}</a></div>
           </div>
         </div>
         <div className="about-bottom"><span>{copy.aboutFooter}</span><span>W / V</span></div>
@@ -377,7 +406,7 @@ export default function Portfolio() {
           <div className="experience-intro">
             <h2 id="experience-heading" data-reveal>{copy.experienceHeading[0]}<br />{copy.experienceHeading[1]} <em>{copy.experienceHeading[2]}</em></h2>
             <p data-reveal>{copy.experienceIntro}</p>
-            <div data-reveal><ResumeLink /></div>
+            <div data-reveal><ResumeLinks /></div>
           </div>
           <div className="experience-list">
             {experiences.map((experience) => (
@@ -420,7 +449,7 @@ export default function Portfolio() {
             <p>{profile.location}<br />{profile.availability}</p>
           </div>
           <div className="social-links">
-            <ResumeLink />
+            <ResumeLinks />
             {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
             {profile.github && <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>}
           </div>

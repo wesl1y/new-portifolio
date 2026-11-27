@@ -5,6 +5,8 @@ export type Project = {
   context: string;
   category: string;
   description: string;
+  details?: string[];
+  concepts?: string[];
   impact?: string;
   technologies: string[];
   pending?: boolean;
@@ -26,6 +28,7 @@ export const profile = {
   linkedin: "",
   github: "",
   resume: "/curriculo-weslly-vitor.pdf",
+  resumeEnglish: "/curriculo-weslly-vitor-en.pdf",
   introduction: "Software Development Engineer e bacharel em Ciência da Computação, com foco em APIs REST, integração de sistemas e dados consistentes.",
   biography: "Atuo com Java, Quarkus, Spring Boot, PHP/Laravel e Python, do entendimento das regras de negócio à implementação e sustentação de sistemas em produção.",
   approach: "Experiência com arquitetura de aplicações, autenticação e autorização, tratamento de falhas e consistência transacional. Trabalho com colaboração, proatividade e autonomia da análise à entrega.",
@@ -49,7 +52,7 @@ export const projects: Project[] = [
   {
     name: "Pequenos Passos", slug: "pequenos-passos", art: "signal",
     context: "TCC · Universidade Afya", category: "Back-End de aplicativo mobile",
-    description: "Back-end em Java e Spring Boot, com APIs REST e arquitetura multi-tenant. Autenticação JWT e autorização por papéis para organizar o acesso à aplicação.",
+    description: "Back-end do aplicativo de acompanhamento do desenvolvimento infantil, em Java e Spring Boot. APIs REST, arquitetura multi-tenant, autenticação JWT e autorização por papéis.",
     technologies: ["Java", "Spring Boot", "Multi-tenant", "JWT", "RBAC"],
   },
   {
@@ -58,10 +61,55 @@ export const projects: Project[] = [
     description: "Definição da arquitetura de sistema corporativo de passagem de turno 24×7 para o Centro de Operações Integradas, com regras de negócio, controle de acesso, criptografia e auditoria.",
     technologies: ["Arquitetura", "RBAC", "Criptografia", "Auditoria"],
   },
-  // Projetos citados anteriormente pelo usuário; detalhes adiados a pedido dele.
-  { name: "CondoTech", slug: "condotech", art: "architecture", context: "Projeto selecionado", category: "Conteúdo em preparação", description: "Mais informações sobre este projeto serão adicionadas em breve.", technologies: [], pending: true },
-  { name: "SisHOSP", slug: "sishosp", art: "signal", context: "Projeto selecionado", category: "Conteúdo em preparação", description: "Mais informações sobre este projeto serão adicionadas em breve.", technologies: [], pending: true },
-  { name: "AVALIES", slug: "avalies", art: "matrix", context: "Projeto selecionado", category: "Conteúdo em preparação", description: "Mais informações sobre este projeto serão adicionadas em breve.", technologies: [], pending: true },
+  // Descrições fornecidas pelo autor em 27/11/2026; sem capturas de tela.
+  {
+    name: "CondoTech", slug: "condotech", art: "architecture",
+    context: "Gestão condominial", category: "Mobile e Back-End",
+    description: "Plataforma de gestão condominial com aplicativo mobile e back-end próprio para centralizar informações e digitalizar processos administrativos.",
+    details: [
+      "Desenvolvimento de uma plataforma de gestão condominial com aplicativo mobile e Back-End próprio, voltada à centralização de informações e à digitalização de processos administrativos de condomínios.",
+      "O projeto contempla diferentes níveis de acesso, incluindo moradores, administradores (síndicos) e superadministradores, com funcionalidades organizadas por perfil de usuário.",
+      "No Back-End, desenvolvo APIs utilizando Java e Spring Boot, com autenticação JWT, autorização baseada em papéis (RBAC) e persistência de dados em PostgreSQL. No Front-End, utilizo React Native, Expo e TypeScript para construção da aplicação mobile.",
+    ],
+    concepts: [
+      "Java 21 e Spring Boot.",
+      "React Native, Expo e TypeScript.",
+      "PostgreSQL.",
+      "APIs REST.",
+      "Autenticação e autorização JWT/RBAC.",
+      "Arquitetura multiusuário.",
+      "Desenvolvimento Mobile e Back-End.",
+      "Git e integração entre aplicações.",
+    ],
+    technologies: ["Java 21", "Spring Boot", "React Native", "Expo", "TypeScript", "PostgreSQL"],
+  },
+  {
+    name: "SisHOSP", slug: "sishosp", art: "signal",
+    context: "Integração hospitalar", category: "APIs e sistemas legados",
+    description: "API REST em Java e Quarkus para integrar Firebird e PostgreSQL, recebendo requisições JSON de um sistema cliente em C++.",
+    details: [
+      "Desenvolvimento de uma API REST utilizando Java e Quarkus para integração entre um sistema hospitalar legado, desenvolvido com Firebird, e uma nova estrutura baseada em PostgreSQL.",
+      "A solução recebe requisições JSON de um sistema cliente desenvolvido em C++, realizando validação, transformação e persistência de dados entre diferentes tecnologias.",
+      "Atuação na implementação de serviços de integração, tratamento de falhas, validação de informações e garantia de consistência transacional e integridade dos dados.",
+    ],
+    concepts: [
+      "Java 21 e Quarkus.",
+      "APIs REST e comunicação via JSON.",
+      "PostgreSQL e Firebird.",
+      "Integração entre sistemas legados.",
+      "Validação e transformação de dados.",
+      "Tratamento de exceções e consistência transacional.",
+      "Maven e Git.",
+    ],
+    technologies: ["Java 21", "Quarkus", "PostgreSQL", "Firebird", "APIs REST", "JSON"],
+  },
+  // Resumo baseado nas telas fornecidas; tecnologias e participação não presumidas.
+  {
+    name: "AVALIES", slug: "avalies", art: "matrix",
+    context: "Gestão de avaliações", category: "Painel e cadastros",
+    description: "Interface de administração de avaliações com painel de acompanhamento, instrumentos avaliativos, cadastro de instituições e gestão de usuários.",
+    technologies: [],
+  },
 ];
 
 export const experiences = [

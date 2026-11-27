@@ -1,6 +1,6 @@
 import { education, experiences, profile, projects, skillGroups, type Project } from "@/data/portfolio";
 
-const projectTranslations: Record<string, Pick<Project, "context" | "category" | "description" | "technologies"> & { name?: string; impact?: string }> = {
+const projectTranslations: Record<string, Pick<Project, "context" | "category" | "description" | "technologies" | "details" | "concepts"> & { name?: string; impact?: string }> = {
   "educ-saude": {
     context: "SEDUC · Alagoas", category: "Development & maintenance",
     description: "Development and maintenance of a production system using PHP, Laravel and MySQL, including features and queries for processing and tracking information.",
@@ -15,7 +15,7 @@ const projectTranslations: Record<string, Pick<Project, "context" | "category" |
   },
   "pequenos-passos": {
     context: "Final-year project · Universidade Afya", category: "Mobile application back-end",
-    description: "Java and Spring Boot back-end with REST APIs and a multi-tenant architecture. JWT authentication and role-based authorization to manage application access.",
+    description: "Java and Spring Boot back-end for a child development tracking app, with REST APIs, multi-tenant architecture, JWT authentication and role-based authorization.",
     technologies: ["Java", "Spring Boot", "Multi-tenant", "JWT", "RBAC"],
   },
   "passagem-de-turno": {
@@ -23,9 +23,50 @@ const projectTranslations: Record<string, Pick<Project, "context" | "category" |
     description: "Architecture definition for a 24/7 corporate shift handover system for the Integrated Operations Center, including business rules, access control, encryption and audit trails.",
     technologies: ["Architecture", "RBAC", "Encryption", "Audit trails"],
   },
-  condotech: { context: "Selected project", category: "Details coming soon", description: "More information about this project will be added soon.", technologies: [] },
-  sishosp: { context: "Selected project", category: "Details coming soon", description: "More information about this project will be added soon.", technologies: [] },
-  avalies: { context: "Selected project", category: "Details coming soon", description: "More information about this project will be added soon.", technologies: [] },
+  condotech: {
+    context: "Condominium management", category: "Mobile & back-end",
+    description: "Condominium management platform with a mobile app and its own back-end to centralize information and digitize administrative processes.",
+    details: [
+      "Development of a condominium management platform with a mobile app and its own back-end, focused on centralizing information and digitizing condominium administration processes.",
+      "The project supports different access levels, including residents, administrators (condominium managers) and super administrators, with features organized by user profile.",
+      "For the back-end, I develop APIs using Java and Spring Boot, with JWT authentication, role-based authorization (RBAC) and PostgreSQL persistence. For the front-end, I use React Native, Expo and TypeScript to build the mobile app.",
+    ],
+    concepts: [
+      "Java 21 and Spring Boot.",
+      "React Native, Expo and TypeScript.",
+      "PostgreSQL.",
+      "REST APIs.",
+      "JWT/RBAC authentication and authorization.",
+      "Architecture supporting multiple users.",
+      "Mobile and back-end development.",
+      "Git and application integration.",
+    ],
+    technologies: ["Java 21", "Spring Boot", "React Native", "Expo", "TypeScript", "PostgreSQL"],
+  },
+  sishosp: {
+    context: "Hospital systems integration", category: "APIs & legacy systems",
+    description: "REST API using Java and Quarkus to integrate Firebird and PostgreSQL, receiving JSON requests from a client system built in C++.",
+    details: [
+      "Development of a REST API using Java and Quarkus to integrate a legacy hospital system built on Firebird with a new PostgreSQL structure.",
+      "The solution receives JSON requests from a client system developed in C++, validating, transforming and persisting data across different technologies.",
+      "Work on integration services, failure handling, information validation, transactional consistency and data integrity.",
+    ],
+    concepts: [
+      "Java 21 and Quarkus.",
+      "REST APIs and JSON communication.",
+      "PostgreSQL and Firebird.",
+      "Legacy systems integration.",
+      "Data validation and transformation.",
+      "Exception handling and transactional consistency.",
+      "Maven and Git.",
+    ],
+    technologies: ["Java 21", "Quarkus", "PostgreSQL", "Firebird", "REST APIs", "JSON"],
+  },
+  avalies: {
+    context: "Assessment management", category: "Dashboard & records",
+    description: "Assessment administration interface with an overview dashboard, assessment instruments, institution records and user management.",
+    technologies: [],
+  },
 };
 
 type ExperienceTranslation = Pick<typeof experiences[number], "organization" | "role" | "period" | "contributions" | "technologies">;
