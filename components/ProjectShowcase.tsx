@@ -5,6 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/components/LanguageProvider";
+import TextSlide from "@/components/TextSlide";
 import { projectMedia } from "@/data/project-media";
 import type { Project } from "@/data/portfolio";
 import type { ProjectScene } from "@/lib/project-scene";
@@ -189,18 +190,18 @@ export default function ProjectShowcase({ onOpenChange }: { onOpenChange: (open:
       <p className="arc-drag-hint">{copy.projectDrag}</p>
     </div>
     <div className="arc-toolbar">
-      <button type="button" onClick={() => stepProject(-1)} disabled={selected === 0} aria-label={copy.previousProject}>{copy.previousScreen}</button>
+      <button type="button" onClick={() => stepProject(-1)} disabled={selected === 0} aria-label={copy.previousProject}><TextSlide>{copy.previousScreen}</TextSlide></button>
       <div className="arc-indicator" aria-hidden="true"><svg viewBox="0 0 160 28"><path d="M 4 24 Q 80 -16 156 24" /><circle cx={12 + selected / (projects.length - 1) * 136} cy={24 - Math.sin(selected / (projects.length - 1) * Math.PI) * 19} r="3" /></svg></div>
-      <button type="button" onClick={() => stepProject(1)} disabled={selected === projects.length - 1} aria-label={copy.nextProject}>{copy.nextScreen}</button>
+      <button type="button" onClick={() => stepProject(1)} disabled={selected === projects.length - 1} aria-label={copy.nextProject}><TextSlide>{copy.nextScreen}</TextSlide></button>
     </div>
     <article className="arc-project-summary" aria-live="polite" aria-atomic="true">
       <div className="arc-project-heading"><p>{project.context} <span> / {project.category}</span></p><h3>{project.name}</h3></div>
       <div className="arc-project-description"><p>{project.description}</p>{project.impact && <p className="project-impact">{project.impact}</p>}
         {!!project.technologies.length && <ul className="technology-tags" aria-label={copy.technologies}>{project.technologies.map(technology => <li key={technology}>{technology}</li>)}</ul>}
       </div>
-      <button className="arc-open" type="button" onClick={() => openProject(selected)} aria-haspopup="dialog" aria-controls={id}>{copy.openProject}<span aria-hidden="true">＋</span></button>
+      <button className="arc-open" type="button" onClick={() => openProject(selected)} aria-haspopup="dialog" aria-controls={id}><TextSlide>{copy.openProject}</TextSlide><span aria-hidden="true">＋</span></button>
     </article>
-    <nav className="arc-project-list" aria-label={copy.projectNavigation}>{projects.map((item, index) => <button key={item.slug} type="button" aria-current={selected === index ? "true" : undefined} onClick={() => selectProject(index)}>{item.name}</button>)}</nav>
+    <nav className="arc-project-list" aria-label={copy.projectNavigation}>{projects.map((item, index) => <button key={item.slug} type="button" aria-current={selected === index ? "true" : undefined} onClick={() => selectProject(index)}><TextSlide>{item.name}</TextSlide></button>)}</nav>
     <dialog id={id} ref={dialog} className={`project-gallery-dialog curved-case${settled ? " curved-case--settled" : ""}${!enhanced ? " curved-case--fallback" : ""}${zoomed ? " curved-case--zoomed" : ""}`} data-lenis-prevent aria-labelledby={`${id}-title`} aria-describedby={`${id}-context`}
       onCancel={event => { event.preventDefault(); closeProject(); }}
       onClose={() => { if (opened !== null) closeImmediately(); }}
@@ -215,7 +216,7 @@ export default function ProjectShowcase({ onOpenChange }: { onOpenChange: (open:
       <div className="curved-case-renderer" ref={stage} />
       <header className="curved-case-header">
         <div><p id={`${id}-context`}>{active?.category}{media?.demo && <span> · {copy.demoScreenshots}</span>}</p><h2 id={`${id}-title`}>{active?.name}</h2></div>
-        <div className="curved-case-actions"><button type="button" aria-pressed={info} onClick={() => setInfo(value => !value)}>{copy.projectDetails}</button><button type="button" className="gallery-close" onClick={closeProject} autoFocus>{copy.closeGallery}<span aria-hidden="true">×</span></button></div>
+        <div className="curved-case-actions"><button type="button" aria-pressed={info} onClick={() => setInfo(value => !value)}><TextSlide>{copy.projectDetails}</TextSlide></button><button type="button" className="gallery-close" onClick={closeProject} autoFocus><TextSlide>{copy.closeGallery}</TextSlide><span aria-hidden="true">×</span></button></div>
       </header>
       {info && active && <aside className="curved-project-info" aria-label={copy.projectDescription} tabIndex={0}>
         <p className="section-kicker">{active.context}</p>
@@ -231,8 +232,8 @@ export default function ProjectShowcase({ onOpenChange }: { onOpenChange: (open:
         <footer className="curved-case-footer" inert={info} aria-hidden={info || undefined}>
           <div className="curved-screen-caption" aria-live="polite" aria-atomic="true"><p className="curved-screen-title">{current.text[locale].title}</p><p>{current.text[locale].caption}</p></div>
           <div className="curved-gallery-controls">
-            {media.screenshots.length > 1 && <div className="curved-screen-selector"><button type="button" onClick={() => stepScreen(-1)} aria-label={copy.previousScreen}>{copy.previousScreen}</button><label className="gallery-select-wrap"><span className="sr-only">{copy.galleryNavigation}</span><select aria-label={copy.galleryNavigation} value={screen} onChange={event => selectScreen(Number(event.target.value))}>{media.screenshots.map((item, index) => <option key={item.src} value={index}>{item.text[locale].title}</option>)}</select></label><button type="button" onClick={() => stepScreen(1)} aria-label={copy.nextScreen}>{copy.nextScreen}</button><output aria-label={copy.galleryPosition}>{screen + 1} / {media.screenshots.length}</output></div>}
-            <button type="button" aria-pressed={zoomed} onClick={() => setZoomed(value => !value)}>{zoomed ? copy.fitScreenshot : copy.zoomScreenshot}</button>
+            {media.screenshots.length > 1 && <div className="curved-screen-selector"><button type="button" onClick={() => stepScreen(-1)} aria-label={copy.previousScreen}><TextSlide>{copy.previousScreen}</TextSlide></button><label className="gallery-select-wrap"><span className="sr-only">{copy.galleryNavigation}</span><select aria-label={copy.galleryNavigation} value={screen} onChange={event => selectScreen(Number(event.target.value))}>{media.screenshots.map((item, index) => <option key={item.src} value={index}>{item.text[locale].title}</option>)}</select></label><button type="button" onClick={() => stepScreen(1)} aria-label={copy.nextScreen}><TextSlide>{copy.nextScreen}</TextSlide></button><output aria-label={copy.galleryPosition}>{screen + 1} / {media.screenshots.length}</output></div>}
+            <button type="button" aria-pressed={zoomed} onClick={() => setZoomed(value => !value)}><TextSlide>{zoomed ? copy.fitScreenshot : copy.zoomScreenshot}</TextSlide></button>
           </div>
           <p className="curved-case-note">{media.demo ? copy.demoInterface : copy.originalInterface}{media.screenshots.length > 1 && <> · {copy.galleryDrag}</>}</p>
         </footer>

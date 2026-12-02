@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import DepthPortrait from "@/components/DepthPortrait";
+import TextSlide from "@/components/TextSlide";
+import TubeName from "@/components/TubeName";
+import BlockRevealText from "@/components/BlockRevealText";
+import ExperienceTimeline from "@/components/ExperienceTimeline";
+import KnowledgeSkills from "@/components/KnowledgeSkills";
+import ContactSection from "@/components/ContactSection";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -73,11 +79,6 @@ function HeroLaptop() {
   );
 }
 
-function TechnologyTags({ items, label }: { items: string[]; label: string }) {
-  if (!items.length) return null;
-  return <ul className="technology-tags" aria-label={label}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
-}
-
 function ResumeLinks() {
   const { copy, profile, locale } = useLanguage();
   const versions = {
@@ -89,14 +90,14 @@ function ResumeLinks() {
     <div className="resume-links" role="group" aria-label={copy.resume}>
       {order.map((language) => {
         const version = versions[language];
-        return <a key={language} className="resume-link" href={version.href} download={version.filename} hrefLang={version.language} type="application/pdf" aria-label={version.label}>{version.title} <span>{version.format}</span></a>;
+        return <a key={language} className="resume-link" href={version.href} download={version.filename} hrefLang={version.language} type="application/pdf" aria-label={version.label}><TextSlide>{version.title}</TextSlide> <span className="resume-format">{version.format}</span></a>;
       })}
     </div>
   );
 }
 
 export default function Portfolio() {
-  const { locale, copy, profile, projects, experiences, education, skillGroups } = useLanguage();
+  const { locale, copy, profile, projects } = useLanguage();
   const rootRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const projectsRef = useRef<HTMLElement>(null);
@@ -247,7 +248,7 @@ export default function Portfolio() {
                   if (lenisRef.current) lenisRef.current.scrollTo(carousel.start, { duration: .9 });
                   else window.scrollTo({ top: carousel.start, behavior: "auto" });
                 }
-              }}>{copy.nav[index]}</a>
+              }}><TextSlide>{copy.nav[index]}</TextSlide></a>
             ))}
           </nav>
           <ThemeToggle />
@@ -265,121 +266,63 @@ export default function Portfolio() {
         </div>
       </header>
 
-      <section className="hero" ref={heroRef} aria-labelledby="hero-heading">
+      <section className="hero" ref={heroRef} data-background-intensity="0.75" aria-labelledby="hero-heading">
         <div className="hero-grid" aria-hidden="true" />
         <HeroLaptop />
         <div className="hero-content">
           <ScrambleName />
           <p className="hero-role">{profile.role}<span>{profile.focus}</span></p>
           <div className="hero-bottom">
-            <a href="#manifesto" className="scroll-cue"><span className="scroll-cue-line" /> {copy.scrollCue}</a>
+            <a href="#manifesto" className="scroll-cue"><span className="scroll-cue-line" /> <TextSlide>{copy.scrollCue}</TextSlide></a>
           </div>
         </div>
       </section>
 
-      <section className="manifesto" id="manifesto" aria-labelledby="manifesto-heading">
+      <section className="manifesto" id="manifesto" data-background-intensity="0.65" aria-labelledby="manifesto-heading">
         <div className="section-overline"><span>{copy.focus}</span><span>{copy.focusDetail}</span></div>
         <div className="manifesto-body">
-          <p className="manifesto-small" data-reveal>{copy.manifesto}</p>
-          <h2 id="manifesto-heading" data-reveal>{copy.manifestoHeading[0]}<br />{copy.manifestoHeading[1]}<br /><em>{copy.manifestoHeading[2]}</em></h2>
-          <div className="manifesto-mark" data-parallax aria-hidden="true"><span>W</span><span>V</span></div>
+          <BlockRevealText as="p" className="manifesto-small" animationKey={locale} start="top 90%" replay>{copy.manifesto}</BlockRevealText>
+          <BlockRevealText as="h2" id="manifesto-heading" animationKey={locale} start="top 90%" replay>{copy.manifestoHeading[0]}<br />{copy.manifestoHeading[1]}<br /><em>{copy.manifestoHeading[2]}</em></BlockRevealText>
+          <TubeName name={profile.name} />
         </div>
         <div className="manifesto-footer"><span>{copy.exploreProjects}</span><span className="line-indicator" /></div>
       </section>
 
-      <section className="projects-section projects-section--scroll" id="projetos" ref={projectsRef} aria-labelledby="projects-heading">
+      <section className="projects-section projects-section--scroll" id="projetos" ref={projectsRef} data-background-intensity="0.4" aria-labelledby="projects-heading">
         <div className="projects-header">
           <div>
             <p className="section-kicker">{copy.selectedProjects}</p>
-            <h2 id="projects-heading">{copy.projectsHeading[0]} <em>{copy.projectsHeading[1]}</em></h2>
+            <BlockRevealText as="h2" id="projects-heading" animationKey={locale}>{copy.projectsHeading[0]} <em>{copy.projectsHeading[1]}</em></BlockRevealText>
           </div>
           <p>{copy.projectsIntro}</p>
         </div>
         <ProjectShowcase onOpenChange={onGalleryOpenChange} />
       </section>
 
-      <section className="about-section" id="sobre" aria-labelledby="about-heading">
+      <section className="about-section" id="sobre" data-background-intensity="0.45" aria-labelledby="about-heading">
         <div className="about-top"><span>{copy.about}</span><span>{copy.perspective}</span></div>
         <div className="about-layout">
-          <figure className="about-portrait" data-parallax>
-            <Image
-              src="/images/weslly-vitor-portrait.png"
-              alt={copy.portraitAlt}
-              fill
-              sizes="(max-width: 620px) calc(100vw - 48px), (max-width: 899px) 36vw, 38vw"
-              unoptimized
-            />
-          </figure>
+          <DepthPortrait alt={copy.portraitAlt} />
           <div className="about-copy">
             <p className="section-kicker" data-reveal>{copy.hello}</p>
-            <h2 id="about-heading" data-reveal>{profile.firstName}<br /><i>{profile.lastName}.</i></h2>
+            <BlockRevealText as="h2" id="about-heading" animationKey={locale}>{profile.firstName}<br /><i>{profile.lastName}.</i></BlockRevealText>
             <p className="about-full-name" data-reveal>{profile.fullName}</p>
             <p className="about-lead" data-reveal>{profile.introduction}</p>
             <p className="about-note" data-reveal>{profile.biography}</p>
             <p className="about-note" data-reveal>{profile.approach}</p>
             <div className="about-location" data-reveal><span>{profile.location}</span><span>{profile.availability}</span></div>
-            <div className="about-actions" data-reveal><ResumeLinks /><a className="text-link" href="#formacao">{copy.educationLink}</a></div>
+            <div className="about-actions" data-reveal><ResumeLinks /><a className="text-link" href="#formacao"><TextSlide>{copy.educationLink}</TextSlide></a></div>
           </div>
         </div>
         <div className="about-bottom"><span>{copy.aboutFooter}</span><span>W / V</span></div>
       </section>
 
-      <section className="experience-section" id="experiencia" aria-labelledby="experience-heading">
-        <div className="section-overline"><span>{copy.experience}</span><span>{copy.career}</span></div>
-        <div className="experience-layout">
-          <div className="experience-intro">
-            <h2 id="experience-heading" data-reveal>{copy.experienceHeading[0]}<br />{copy.experienceHeading[1]} <em>{copy.experienceHeading[2]}</em></h2>
-            <p data-reveal>{copy.experienceIntro}</p>
-            <div data-reveal><ResumeLinks /></div>
-          </div>
-          <div className="experience-list">
-            {experiences.map((experience) => (
-              <article className="experience-item" key={experience.id} data-reveal>
-                <div className="experience-meta"><span>{experience.period}</span><span>{experience.location}</span></div>
-                <h3>{experience.role}</h3>
-                <p className="experience-organization">{experience.organization}</p>
-                <ul className="experience-contributions">{experience.contributions.map((contribution) => <li key={contribution}>{contribution}</li>)}</ul>
-                <TechnologyTags items={experience.technologies} label={`${copy.skills} ${experience.organization}`} />
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ExperienceTimeline resume={<ResumeLinks />} />
 
-      <section className="credentials-section" id="formacao" aria-labelledby="credentials-heading">
-        <div className="section-overline"><span>{copy.technical}</span><span>{copy.educationAndSkills}</span></div>
-        <div className="credentials-header">
-          <h2 id="credentials-heading" data-reveal>{copy.credentialsHeading[0]}<br /><em>{copy.credentialsHeading[1]}</em></h2>
-          <p data-reveal>{copy.credentialsIntro}</p>
-        </div>
-        <article className="education-card" data-reveal>
-          <div><p className="section-kicker">{copy.education}</p><h3>{education.course}</h3><p className="education-institution">{education.institution} · {education.location}</p><p className="education-period">{education.period}</p></div>
-          <div className="education-details"><p><span>{copy.thesis}</span>{education.thesis}</p><p><span>{copy.extension}</span>{education.extension.join(" · ")}</p></div>
-        </article>
-        <div className="skills-grid">
-          {skillGroups.map((group) => <article className="skill-card" key={group.id} data-reveal><h3>{group.title}</h3><ul>{group.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul></article>)}
-        </div>
-      </section>
+      <KnowledgeSkills />
 
-      <section className="contact-section" id="contato" aria-labelledby="contact-heading">
-        <div className="contact-orbit" data-parallax aria-hidden="true" />
-        <div className="contact-top"><span>{copy.contact}</span><span>{copy.nextChapter}</span></div>
-        <p className="contact-intro" data-reveal>{copy.contactIntro}</p>
-        <h2 id="contact-heading" data-reveal>{copy.contactHeading[0]}<br /><em>{copy.contactHeading[1]}</em></h2>
-        <div className="contact-bottom" data-reveal>
-          <div className="contact-details">
-            <a className="contact-link" href={`mailto:${profile.email}`}>{profile.email}</a>
-            <a className="contact-phone" href={`tel:${profile.phoneHref}`}>{profile.phone}</a>
-            <p>{profile.location}<br />{profile.availability}</p>
-          </div>
-          <div className="social-links">
-            <ResumeLinks />
-            {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-            {profile.github && <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>}
-          </div>
-        </div>
-        <footer className="site-footer"><span>© 2026 {profile.name}</span><a href="#top">{copy.backToTop}</a><span>{copy.footer}</span></footer>
-      </section>
+      <ContactSection resume={<ResumeLinks />} />
+
     </main>
   );
 }

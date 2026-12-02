@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import ElasticCursor from "@/components/ElasticCursor";
+import AnimatedBackground from "@/components/AnimatedBackground";
 import { themeInitialization } from "@/lib/theme";
 import { profile } from "@/data/portfolio";
 import { siteCopy } from "@/data/site-copy";
@@ -34,9 +35,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${orbitron.variable} ${jetbrainsMono.variable}`} data-locale="en" data-theme="light" suppressHydrationWarning>
       <head>
-        <script id="portfolio-theme" dangerouslySetInnerHTML={{ __html: themeInitialization }} />
+        <script id="portfolio-theme" dangerouslySetInnerHTML={{ __html: `${themeInitialization}\ndocument.documentElement.classList.add("has-block-reveals");` }} />
       </head>
-      <body><LanguageProvider>{children}<ElasticCursor /></LanguageProvider></body>
+      <body><AnimatedBackground /><LanguageProvider>{children}<ElasticCursor /></LanguageProvider></body>
     </html>
   );
 }

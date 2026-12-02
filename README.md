@@ -32,7 +32,7 @@ CondoTech e SisHOSP apresentam um resumo e a stack principal no cartão, com o b
 
 Os currículos originais em português (`public/curriculo-weslly-vitor.pdf`) e inglês (`public/curriculo-weslly-vitor-en.pdf`) podem ser baixados nas seções About/Sobre, Experience/Experiência e Contact/Contato. Os dois idiomas ficam disponíveis, com a versão correspondente ao idioma do site em primeiro lugar e identificação do idioma e formato PDF em cada botão. O arquivo em inglês foi fornecido pelo autor em 27/11/2026 e preservado sem alterações. LinkedIn e GitHub seguem sem links até que sejam fornecidos.
 
-A seção About usa o retrato original fornecido por Weslly em `public/images/weslly-vitor-portrait.png`, com enquadramento vertical responsivo que preserva o rosto e a luz verde. O arquivo é servido localmente, sem edição da fotografia. O monograma WV com os três círculos foi movido para a seção Focus, substituindo o sinal de mais.
+A seção About usa o retrato original fornecido por Weslly em `public/images/weslly-vitor-portrait.png`, com enquadramento vertical responsivo que preserva o rosto e a luz verde. O arquivo é servido localmente, sem edição da fotografia. A seção Focus apresenta agora a animação Tube Text com o nome Weslly Vitor, no espaço anteriormente ocupado pelo monograma WV.
 
 ## Capturas do Educ+Saúde
 
@@ -114,6 +114,113 @@ Arquivos principais: `components/ProjectShowcase.tsx` (interface, acessibilidade
 
 Verificações no navegador: progressão dos projetos pela rolagem vertical, liberação da seção Sobre ao final, retorno ao rolar para cima, troca por scroll em 390 × 844 pixels, seleção de projetos, abertura da galeria, troca de imagens e legendas, seletor das 12 telas de Pequenos Passos, ampliação de 720 × 1600 pixels, descrição integral do CondoTech, fechamento por Escape, temas claro/escuro e interface em inglês/português. O enquadramento da galeria foi conferido também em 390 × 844 pixels.
 
+## Profundidade no retrato da seção Sobre
+
+O retrato usa a técnica do repositório **Depth Map Effect**, de Christian Ortiz, fornecido pelo autor: leitura de um mapa de profundidade e deslocamento das coordenadas da foto por shader. A adaptação usa o Three.js já instalado, sem adicionar React Three Fiber ou o painel de ajustes do exemplo.
+
+- `components/DepthPortrait.tsx`: foto acessível original, carregamento próximo da seção e preferência de movimento.
+- `lib/portrait-depth.ts`: shader, enquadramento responsivo, suavização do mouse, pausa fora da tela e liberação dos recursos gráficos.
+- `public/images/weslly-vitor-portrait-depth.png`: mapa auxiliar criado para este retrato com a ferramenta integrada de geração de imagens; é uma estimativa visual de profundidade. A fotografia original não foi modificada.
+- O movimento acompanha o mouse e retorna ao centro quando ele sai da foto. Dispositivos apenas com toque, movimento reduzido, falha de carregamento ou indisponibilidade de WebGL mantêm a imagem estática. A animação de rolagem do laptop continua independente.
+
+Prompt utilizado para o mapa auxiliar:
+
+> Use case: precise-object-edit. Asset type: auxiliary grayscale depth texture for a WebGL portrait depth-parallax shader, NOT a replacement photograph. Convert this exact supplied portrait into a smooth monocular inverse-depth map. Output only the depth texture, portrait aspect ratio 2:3, matching the original framing and coordinates precisely: bald man's scalp begins about y=14%, head at x=24%-79%, glasses span x=20%-74%, nose near x=39%, beard down to y=66%, shoulders below. Preserve exact silhouette, head/face/neck/shoulder positions and contours. Solid near-black far background; smooth midgray shoulders and chest; brighter near face, glasses and forehead; nose brightest (nearest camera), ears farther/darker, gentle continuous rounded facial depth gradients. This is geometric depth, not grayscale photographic luminance: ignore green rim light, shadows, skin texture, beard hair and shirt brightness. No photographic detail, no lighting, no text, no visible colors, no invented shapes, no changes of pose, crop or proportions. Maintain accurate alignment with input, softly antialiased boundaries.
+
+## Text Slide nos controles
+
+`components/TextSlide.tsx` aplica a troca vertical do texto aos botões de tema, idioma, seleção de projetos, galeria e downloads, além dos links de navegação. A animação por CSS mantém o espaço do rótulo reservado, preserva os ícones e acompanha as traduções. O texto duplicado é decorativo (`aria-hidden`), para que leitores de tela anunciem o rótulo uma única vez. O efeito responde ao mouse e ao foco visível do teclado; fica desativado com movimento reduzido e não mantém hover artificial em telas de toque. Botões desabilitados não animam.
+
+## Tube Text na seção Foco
+
+`components/TubeName.tsx` adapta o terceiro efeito do tutorial de David Faure, [Creating 3D Scroll-Driven Text Animations with CSS and GSAP](https://tympanus.net/codrops/2025/11/04/creating-3d-scroll-driven-text-animations-with-css-and-gsap/) ([demo Tube](https://tympanus.net/Tutorials/3DTextScroll/index3.html)). O nome Weslly Vitor aparece em oito faces distribuídas com seno/cosseno em torno do eixo vertical. Perspectiva e transformações CSS preservam a profundidade; GSAP/ScrollTrigger vincula uma volta completa ao progresso da seção, com suavização e retorno ao rolar para cima.
+
+A adaptação ocupa o espaço do antigo WV, preserva os textos da seção e usa a tipografia e as cores do portfólio. No celular, entra no fluxo abaixo do título; o raio acompanha a largura disponível. A seção não recebe um novo trecho fixo de rolagem. Não há bibliotecas adicionais. Movimento reduzido ou ausência de JavaScript mostra o nome estático; as repetições são decorativas e não são anunciadas por leitores de tela.
+
+## Text Block Reveal nos títulos
+
+`components/BlockRevealText.tsx` implementa a revelação com faixa sólida verde `#BAFF65`, inspirada na referência visual [Lando Norris](https://landonorris.com/). Foi aplicada aos títulos de Focus/Foco, Projetos, Sobre, Experiência, Formação e Contato, além do texto de apresentação da seção Foco. Esses textos deixam de usar o antigo fade/movimento de entrada; os demais conteúdos mantêm suas animações existentes. O título e a apresentação de Foco disparam em `top 90%`, assim que entram na viewport, evitando uma área vazia enquanto o centro de títulos longos ainda está abaixo da tela. O espaçamento superior foi reduzido e, a partir de 1600px, a descrição ocupa a lateral direita sem empurrar o título. O Tube Text permanece dentro da área da seção.
+
+Cada linha real é medida com DOM Range, preservando o texto original, as quebras, o itálico e as regras tipográficas. Faixas e cópias decorativas recortadas por linha ficam em posição absoluta: nenhuma letra é dividida ou movida e nenhum espaço é adicionado ao layout. A faixa expande em 0,45 s; só quando cobre a linha o texto torna-se visível atrás dela; a faixa então encolhe em 0,55 s pelo lado oposto. As linhas começam com intervalo de 0,16 s e easing `power3.inOut`. O título do Focus tem as três linhas independentes solicitadas.
+
+```tsx
+<BlockRevealText
+  as="h2"
+  id="example-heading"
+  animationKey={locale}
+  color="#BAFF65"
+  duration={{ enter: 0.45, exit: 0.55 }}
+  delay={0}
+  stagger={0.16}
+  direction="left-to-right"
+  start="top 88%"
+>
+  Solutions<br />that connect<br /><em>systems.</em>
+</BlockRevealText>
+```
+
+`trigger` aceita um seletor, elemento ou ref para outro gatilho; por padrão, o próprio título dispara pelo ScrollTrigger. `direction` também aceita `right-to-left`; `duration` pode ser um número para os dois trechos ou o objeto acima. `as`, `className` e `id` preservam a marcação e os seletores existentes. `animationKey` reinicia a revelação após tradução. `replay` permite repetir após voltar acima do texto, quando ele estiver completamente fora da tela; está habilitado nos dois blocos da seção Foco para que a animação seja vista também em uma nova visita a partir do início. O observer dessa repetição também é desconectado ao desmontar.
+
+Uma inicialização no head evita o flash de texto antes da hidratação. Sem JavaScript ou com movimento reduzido, o texto permanece visível. As cópias e faixas são ocultas para leitores de tela; o título recebe seu nome acessível. Ao concluir, as camadas temporárias são removidas e apenas o texto original permanece. Ao desmontar ou mudar a configuração, timelines, ScrollTriggers, frames e observers são limpos. A medição aguarda as fontes locais e acompanha redimensionamentos; se houver resize durante a execução, o texto é finalizado para evitar recortes desalinhados.
+
+Verificação: as medidas de largura, altura, fonte, tamanho, entrelinha, espaçamento entre letras e margens dos seis títulos coincidiram antes e depois da integração no mesmo viewport.
+
+## Fundo interativo de pontos
+
+`components/AnimatedBackground.tsx` adapta a interação da referência [Dot Grid, React Bits](https://reactbits.dev/backgrounds/dot-grid) com um único Canvas 2D decorativo. Pequenos pontos `#BAFF65`, com opacidade baixa, respondem à proximidade e à velocidade do cursor por uma mola amortecida. Um movimento ambiente lento permanece ativo sem movimento do mouse. Não há ondas de clique nem novas dependências gráficas.
+
+- As propriedades `color`, `gap`, `dotSize`, `opacity` e `proximity` ajustam a aparência e a interação. `contentSelector` e `sectionSelector` permitem reutilização em outro conteúdo.
+- ScrollTrigger calcula a participação das seções visíveis e suaviza a intensidade com GSAP. Cada seção configura `data-background-intensity`; projetos e retrato usam valores menores.
+- O canvas repinta as cores originais de cada seção por meio de `--dot-section-color`, inclusive durante os trechos fixados de rolagem. Só após o primeiro desenho os fundos dessas seções ficam transparentes. Sem JavaScript, sem contexto 2D ou em cores forçadas, os fundos CSS originais permanecem disponíveis. Nenhuma medida ou regra de tipografia é alterada.
+- A camada fica atrás do conteúdo, não recebe eventos e é oculta para leitores de tela. O cursor personalizado, o laptop, a galeria e as demais animações continuam independentes.
+- O desenho é limitado a 30 fps e aproximadamente 1.400 pontos; no celular há maior espaçamento, resolução limitada, 15 fps e movimento menor, sem resposta ao toque. Movimento reduzido exibe uma grade estática.
+- A animação pausa quando o documento ou conteúdo não está visível, quando o menu está aberto ou quando uma galeria está aberta. Listeners, observers, ScrollTrigger, tween e frames são liberados ao desmontar.
+
+Verificações no navegador: aparência nos temas claro e escuro, versão de 390 × 844 pixels, cliques nos controles de tema, pausa e retomada pelo menu móvel e continuidade das cores nas seções fixadas.
+
+## Trajetória profissional interativa
+
+`components/ExperienceTimeline.tsx` preserva as duas colunas, os textos, os períodos e os estilos tipográficos existentes. A adaptação combina o acompanhamento cronológico da referência [Chrono Rail Timeline](https://gsapvault.com/effects/chrono-rail-timeline), a linha progressiva de [Timeline](https://ui.aceternity.com/components/timeline) e a leitura com coluna fixa de [Sticky Scroll Reveal](https://ui.aceternity.com/components/sticky-scroll-reveal). A implementação usa GSAP/ScrollTrigger já instalados, sem adicionar dependências nem reproduzir o trilho horizontal da referência.
+
+- A coluna esquerda usa `position: sticky` no desktop, mantendo título, descrição e currículos juntos. Não há nova fixação por GSAP, espaço artificial de rolagem ou interceptação da roda do mouse. Abaixo de 900 px, ou quando a coluna não cabe na altura disponível, ela acompanha o fluxo para manter todos os controles acessíveis.
+- Um trilho absoluto ocupa o espaço ao lado da coluna direita, sem deslocar os artigos. A altura é medida entre o primeiro e o último ponto; GSAP suaviza o preenchimento verde `#BAFF65` e o indicador horizontal da coluna esquerda a partir da mesma posição de leitura. O ponto da experiência ativa recebe iluminação suave.
+- O indicador mostra a posição da experiência e os anos extraídos dos períodos reais, na ordem já cadastrada: `2025 — 2026`, `2025 — 2026`, `2024 — 2025` e `2023 — 2025`. A troca de período tem movimento vertical curto; não são inventados anos intermediários.
+- Título principal e cargos reutilizam `BlockRevealText`. Datas, organização, contribuições e tecnologias recebem máscaras, deslocamento vertical curto e stagger. As máscaras são removidas ao terminar para preservar inclusive os marcadores das listas. As animações genéricas anteriores foram retiradas somente desse conteúdo para não disputar suas transformações.
+- Os currículos têm atração magnética limitada a 5 px no mouse; foco de teclado retorna os botões ao centro. As tags ganham transições discretas de borda e cor. Toque e movimento reduzido desativam o magnetismo.
+- No celular os movimentos e intervalos são menores. Movimento reduzido mantém os conteúdos imediatamente visíveis e atualiza o progresso sem interpolação. Leitores de tela recebem os textos originais, a indicação da etapa atual e um progresso nomeado, sem anúncios contínuos dos anos decorativos.
+- A medição é atualizada após fontes, traduções e redimensionamentos; a prioridade de refresh considera primeiro os pins existentes do laptop e dos projetos. MatchMedia, timelines, ScrollTrigger, listeners, observers, tweens magnéticos e frames são limpos ao desmontar.
+
+Verificação no navegador: coluna fixa a 115 px no desktop, avanço e retorno dos indicadores, destaque da experiência e correspondência dos anos, títulos e dados em português/inglês, fluxo estático da coluna esquerda em 390 × 844 px e ausência de overflow horizontal nesse tamanho.
+
+## Inicialização de Knowledge & Skills
+
+`components/KnowledgeSkills.tsx` integra a formação e o grid existentes com GSAP/ScrollTrigger e CSS. As referências são [Spotlight Card](https://reactbits.dev/components/spotlight-card), [Tilted Card](https://reactbits.dev/components/tilted-card), [Glowing Effect](https://ui.aceternity.com/components/glowing-effect) e [Decrypted Text](https://reactbits.dev/text-animations/decrypted-text). A adaptação não adiciona bibliotecas, canvas, escalas de proficiência ou barras de conhecimento.
+
+- O título mantém `BlockRevealText`, com faixas verdes independentes para as linhas de “Knowledge / that delivers.” e sua tradução.
+- Um SVG absoluto sobre a borda original da formação desenha o contorno `#BAFF65` por `stroke-dashoffset`. Só após o desenho entram as informações, por máscaras e stagger. O traço se apaga ao concluir, preservando a borda e as cores originais. O SVG acompanha as dimensões reais do card sem entrar no fluxo.
+- Os cards são agrupados pelas linhas reais do CSS Grid. Cada linha dispara uma vez ao atingir `top 88%`: deslocamento de 40 px, opacidade inicial zero, stagger de 0,12 s, duração de 0,7 s e `power3.out`. Os nomes das tecnologias entram individualmente com deslocamento horizontal de 7 px e stagger de 0,08 s.
+- O spotlight usa verde com opacidade baixa e uma borda iluminada próxima ao ponteiro. A inclinação é limitada a 4 graus, sem zoom. A entrada vertical usa a propriedade CSS `translate`; a inclinação usa variáveis independentes no `transform`, evitando disputa entre hover e rolagem.
+- `components/DecryptedText.tsx` acrescenta uma descriptografia de 0,68 s no hover do título, do curso, dos títulos dos grupos e das tecnologias. As palavras originais reservam seu espaço e permanecem no conteúdo acessível. Glifos temporários decorativos respeitam os avanços medidos das letras; são removidos ao concluir ou sair do texto. Não há loop nem descriptografia durante o Block Reveal ou antes de o módulo terminar sua entrada.
+- No mobile as entradas têm deslocamentos e intervalos menores; spotlight, inclinação e descriptografia são desativados. Movimento reduzido mantém todas as informações visíveis e desativa as animações. Sem JavaScript, os conteúdos originais continuam disponíveis.
+- Redimensionamentos recalculam as linhas e o SVG. Fontes, traduções e pins anteriores são considerados antes da medição final. MatchMedia, timelines, triggers, observers, listeners, frames e tweens são limpos ao desmontar; o hover só trabalha durante a interação e volta ao repouso fora da tela.
+
+Os gatilhos de entrada permanecem registrados até a limpeza do componente, mesmo depois de a animação concluir. Isso evita que a remoção automática modifique a lista de triggers durante o recálculo dos pins em mudanças de breakpoint. O mesmo ajuste foi aplicado aos gatilhos de `BlockRevealText` e às entradas da experiência; o conteúdo continua sendo revelado uma única vez, mantendo a repetição explicitamente configurada na seção Foco.
+
+Verificação: no mesmo viewport desktop, a formação manteve 1019 × 244 px; o grid manteve cards de 328 px de largura, com 258 px na primeira linha e 320 px na segunda. Fontes, padding e conteúdo dos sete cards também coincidiram com a versão anterior. Conferidos ainda a entrada por linhas, os glifos temporários e seu encerramento, spotlight/inclinação, a versão de 390 × 844 px sem overflow horizontal e o retorno ao desktop sem novos erros de ScrollTrigger.
+
+## Controles segmentados da navbar
+
+`components/SegmentedControl.tsx` fornece um grupo de opções com indicador verde deslizante, sem modificar logo, links ou menu. Tema e idioma reutilizam esse componente com fundo escuro, borda discreta, cantos de 3 px, fonte monospace e transições entre 300 e 360 ms. Lua e sol permanecem visíveis e mudam suavemente de rotação/escala; PT e EN permanecem disponíveis lado a lado.
+
+- `ThemeToggle.tsx` mantém a chave `wesley-portfolio-theme`, a inicialização no head e a sincronização entre abas. A transição circular adapta a referência [Animated Theme Toggler, Magic UI](https://magicui.design/docs/components/animated-theme-toggler) com a [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition). A expansão parte do centro da opção acionada e cobre o canto mais distante da viewport em 360 ms. Navegadores sem suporte usam transições convencionais de cores; movimento reduzido aplica o tema diretamente.
+- O fundo compartilhado recebe `portfolio-theme-change` e repinta o Canvas sincronamente antes da captura do novo tema. O callback da View Transition não espera frames, evitando o bloqueio causado pela suspensão de pintura nessa etapa. As camadas de snapshots não recebem eventos, mantendo os controles utilizáveis durante a expansão.
+- `LanguageToggle.tsx` continua usando `LanguageProvider`, sua persistência e seu tratamento de traduções. Os títulos mantêm `animationKey={locale}` em `BlockRevealText`, reiniciando o Green Block Reveal sem bloquear a navegação.
+- Cada seletor usa `radiogroup`, opções `radio`, `aria-checked` e um único ponto de entrada por Tab. Setas escolhem a opção anterior/próxima; Home/End escolhem a primeira/última. Os nomes acessíveis são traduzidos, o idioma de PT/EN é identificado e o foco permanece visível. Enter/Espaço seguem o comportamento nativo de botão.
+- Abaixo de 900 px os controles ficam menores; abaixo de 380 px somente os dois seletores são empilhados junto ao menu existente. As opções mantêm áreas de pelo menos 24 px. Movimento reduzido desativa deslizamento/rotação, e cores forçadas usam as cores do sistema.
+- Trocas sucessivas cancelam a transição anterior. Desmontagem limpa animações, transições, temporizadores e listeners. Não há dependências adicionais.
+
+Verificações: seleção por clique e setas, troca de idioma com título em estado `playing`, restauração de tema escuro e português após reload, clique no idioma durante a transição de tema, expansão circular observada, viewports de 390 × 844 e 320 × 740 px sem overflow horizontal da página, e retorno às preferências originais da visualização (escuro/inglês).
+
 ## Executar
 
 Requer Node.js 20.9 ou superior.
@@ -143,3 +250,19 @@ npm run build
 - Ajuste o código ilustrativo e a estrutura do laptop em `components/Portfolio.tsx`; a profundidade visual fica em `app/globals.css`.
 
 O projeto usa `output: "export"` em `next.config.ts`, portanto não depende de um servidor Next.js em produção. Se adicionar recursos de servidor mais tarde, revise essa configuração.
+
+
+## Contact — Establish Connection
+
+A seção mantém os textos, dados de contato, tipografia, dimensões e downloads existentes. `ContactSection.tsx` integra o encerramento ao Lenis/ScrollTrigger já presente:
+
+- Um estágio com recorte revela o contato sob a borda da seção anterior, sem fixação nem espaço extra no documento. O deslocamento recua de até 180px até zero; no mobile é reduzido.
+- `BlockRevealText` mantém a faixa #BAFF65 nas duas linhas do título. A aproximação varia somente de 98,5% a 100%, sem alterar medidas de layout.
+- Contatos e elementos do rodapé entram com deslocamento vertical discreto e stagger. E-mail e currículos têm magnetismo limitado a 5px/4px em ponteiros precisos. O e-mail ganha sublinhado; os currículos recebem preenchimento por máscara.
+- O Back to Top mantém a âncora e o scroll suave do Lenis, com seta que responde a hover/foco.
+
+`ConnectionOrb.tsx` combina três órbitas CSS com rotações de 64s, 47s e 35s e um Canvas 2D transparente que projeta uma esfera tridimensional de partículas. Não cria outro contexto WebGL nem exige dependências novas. São 340 partículas a aproximadamente 30fps no desktop e 140 a 15fps no mobile, com DPR limitado. Parallax limitado a 8px/6px e expansão das órbitas controlada pelo scroll.
+
+IntersectionObserver e Page Visibility pausam o Canvas e as órbitas fora da viewport ou com a aba oculta. `prefers-reduced-motion` mantém uma representação estática, elimina o magnetismo e as animações de entrada; forced colors oculta a decoração. Triggers, tweens, observadores, quadros e eventos são limpos ao desmontar ou alterar as preferências.
+
+Referências visuais: [Orb](https://reactbits.dev/backgrounds/orb), [Particles](https://reactbits.dev/backgrounds/particles) e [Globe](https://ui.aceternity.com/components/globe). Implementação própria integrada à estrutura atual.

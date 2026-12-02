@@ -1,13 +1,14 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import SegmentedControl from "@/components/SegmentedControl";
 
 export default function LanguageToggle() {
   const { locale, setLocale, copy } = useLanguage();
   return (
-    <button className="language-toggle" type="button" onClick={() => setLocale(locale === "en" ? "pt" : "en")} aria-label={copy.switchLanguage} title={copy.switchLanguage}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c-4 4-4 14 0 18M12 3c4 4 4 14 0 18" /></svg>
-      <span lang={locale === "en" ? "pt-BR" : "en"}>{locale === "en" ? "PT" : "EN"}</span>
-    </button>
+    <SegmentedControl className="language-toggle" label={copy.language} value={locale} onChange={next => { if (next !== locale) setLocale(next); }} options={[
+      { value: "pt", label: <span>PT</span>, accessibleLabel: "Português", language: "pt-BR" },
+      { value: "en", label: <span>EN</span>, accessibleLabel: "English", language: "en" },
+    ]} />
   );
 }
