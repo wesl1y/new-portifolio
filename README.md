@@ -1,6 +1,6 @@
 # Weslly Vitor — portfólio imersivo
 
-Portfólio de página única feito com Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger e Lenis. A navegação combina uma abertura fixada ao scroll, movimento com scrub, parallax e uma galeria horizontal de projetos em telas grandes. Em telas menores, os projetos aparecem em uma sequência vertical. A preferência do sistema por movimento reduzido desativa essas animações.
+Portfólio de página única feito com Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger e Lenis. A navegação combina uma abertura fixada ao scroll, movimento com scrub, parallax e um carrossel de projetos em arco 3D, com abertura em tela cheia e galeria vertical curvada. A rolagem vertical percorre os sete projetos no computador e no celular. A seção permanece fixa durante a sequência; depois do último projeto, a página segue para Sobre. Ao subir, a sequência é percorrida em sentido contrário. A preferência do sistema por movimento reduzido desativa essas animações.
 
 O modo claro é o padrão na primeira visita. O botão **Theme / Tema**, no cabeçalho, alterna entre claro e escuro em toda a página, incluindo as artes conceituais, o menu móvel e os controles nativos do navegador. A escolha fica salva no navegador e é restaurada antes da primeira pintura da página. Se o armazenamento estiver bloqueado, a troca continua funcionando durante a visita. As cores são centralizadas nas variáveis de `app/globals.css`.
 
@@ -28,7 +28,7 @@ A apresentação, os contatos, as quatro experiências profissionais, a formaç�
 
 Educ+Saúde, Escola 10, Pequenos Passos e o sistema de passagem de turno 24×7 têm descrições baseadas no documento. “Passagem de turno” é um título descritivo da solução da residência BRISA/UFAL, sem atribuir um nome comercial ao sistema. CondoTech e SisHOSP foram completados com os textos enviados pelo autor em 27/11/2026. AVALIES tem um resumo das funcionalidades visíveis nas telas fornecidas; sua stack e participação técnica não foram presumidas. Projetos sem capturas fornecidas continuam com artes identificadas como conceituais.
 
-CondoTech e SisHOSP apresentam um resumo e a stack principal no cartão, com o botão **Project details / Detalhes do projeto** para consultar os três parágrafos completos e todos os conceitos fornecidos. O conteúdo integral está disponível nos dois idiomas, em um diálogo com rolagem própria, fechamento por botão/Escape/fundo e pausa da rolagem do portfólio. Não foram criadas imagens de interface para esses projetos. No CondoTech, a arquitetura está descrita como multiusuário; no SisHOSP, o cliente C++ é identificado como a aplicação que envia JSON para a API.
+CondoTech e SisHOSP apresentam um resumo e a stack principal no cartão, com o botão **Explore project / Explorar projeto** para abrir a apresentação e **Project details / Detalhes do projeto** para consultar os três parágrafos completos e todos os conceitos fornecidos. O conteúdo integral está disponível nos dois idiomas, em um diálogo com rolagem própria, fechamento por botão ou Escape e pausa da rolagem do portfólio. Não foram criadas imagens de interface para esses projetos. No CondoTech, a arquitetura está descrita como multiusuário; no SisHOSP, o cliente C++ é identificado como a aplicação que envia JSON para a API.
 
 Os currículos originais em português (`public/curriculo-weslly-vitor.pdf`) e inglês (`public/curriculo-weslly-vitor-en.pdf`) podem ser baixados nas seções About/Sobre, Experience/Experiência e Contact/Contato. Os dois idiomas ficam disponíveis, com a versão correspondente ao idioma do site em primeiro lugar e identificação do idioma e formato PDF em cada botão. O arquivo em inglês foi fornecido pelo autor em 27/11/2026 e preservado sem alterações. LinkedIn e GitHub seguem sem links até que sejam fornecidos.
 
@@ -36,7 +36,7 @@ A seção About usa o retrato original fornecido por Weslly em `public/images/we
 
 ## Capturas do Educ+Saúde
 
-O cartão do Educ+Saúde abre uma galeria com quatro capturas reais enviadas em 27/11/2026. Há seleção de telas, ampliação para o tamanho original e fechamento por botão, Escape ou clique no fundo. O foco permanece no diálogo e a rolagem do portfólio pausa durante a consulta. Os controles e as descrições acompanham o idioma; a interface capturada permanece em português.
+O cartão do Educ+Saúde abre uma galeria com quatro capturas reais enviadas em 27/11/2026. Há navegação vertical curvada, seleção de telas, ampliação para o tamanho original e fechamento por botão ou Escape. O foco permanece no diálogo e a rolagem do portfólio pausa durante a consulta. Os controles e as descrições acompanham o idioma; a interface capturada permanece em português.
 
 Os únicos arquivos de capturas incluídos em `public/images/educ-saude/` são:
 
@@ -98,6 +98,21 @@ A capa apresenta três telas verticais em molduras de celular. A galeria preserv
 | `edit-assessment.png` | `image15.png` | Editar avaliação |
 | `report-builder.png` | `image9.png` | Configurar relatórios |
 | `individual-report.png` | `image2.png` | Relatório individual |
+
+## Carrossel 3D e galeria curvada
+
+Adaptação implementada em 02/12/2026 a partir do artigo [Mathias Adolfsson ’26: A Curved Carousel, a Barrel Gallery and Motion with a Life of Its Own](https://tympanus.net/codrops/2026/11/05/mathias-adolfsson-portfolio/). Os trechos do artigo orientam a posição dos painéis em um arco oval, a interpolação do movimento e a deformação relacionada à velocidade. A implementação foi adaptada ao React/Next.js existente usando Three.js, shaders GLSL e GSAP. Usa somente as imagens locais aprovadas para cada projeto.
+
+- O carrossel acompanha o progresso da rolagem vertical, do primeiro ao último projeto, usando ScrollTrigger. A seção permanece fixa por um trecho finito e é liberada ao final; a rolagem inversa retorna pela mesma sequência. Anterior/próximo, seleção nominal e teclado continuam disponíveis como alternativas e sincronizam a posição da página. Não é necessário arrastar nem clicar para percorrer os projetos.
+- A capa escolhida sai do arco, amplia e se achata antes da entrada da galeria vertical. Ao fechar, volta ao carrossel. Um único canvas é movido entre a seção e o diálogo.
+- A galeria aceita rolagem, arraste vertical, seletor de telas e anterior/próxima. Título, descrição alternativa, legenda e posição acompanham a imagem central. Os detalhes do projeto continuam acessíveis no painel de informações.
+- A ampliação exibe o arquivo original na largura nativa. O enquadramento normal reserva espaço para cabeçalho, legenda e controles, inclusive no celular.
+- Pequenos Passos mantém a identificação de dados fictícios. AVALIES mantém a indicação específica da captura de usuários. Escola 10 continua exclusivamente com a tela de acesso. CondoTech e SisHOSP usam capas conceituais identificadas e abrem seus textos completos.
+- A biblioteca 3D é carregada perto da seção. O desenho pausa fora da tela e quando o movimento termina. Texturas são reutilizadas e liberadas no encerramento. Movimento reduzido ou indisponibilidade de WebGL usa uma apresentação plana com os mesmos conteúdos e controles.
+
+Arquivos principais: `components/ProjectShowcase.tsx` (interface, acessibilidade e diálogo) e `lib/project-scene.ts` (geometria, shaders, gestos e transições). As legendas continuam em `data/project-media.ts`; traduções dos controles, em `data/site-copy.ts`.
+
+Verificações no navegador: progressão dos projetos pela rolagem vertical, liberação da seção Sobre ao final, retorno ao rolar para cima, troca por scroll em 390 × 844 pixels, seleção de projetos, abertura da galeria, troca de imagens e legendas, seletor das 12 telas de Pequenos Passos, ampliação de 720 × 1600 pixels, descrição integral do CondoTech, fechamento por Escape, temas claro/escuro e interface em inglês/português. O enquadramento da galeria foi conferido também em 390 × 844 pixels.
 
 ## Executar
 

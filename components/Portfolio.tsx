@@ -5,14 +5,11 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import type { Project } from "@/data/portfolio";
 import ThemeToggle from "@/components/ThemeToggle";
 import ScrambleName from "@/components/ScrambleName";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/LanguageProvider";
-import ProjectGallery from "@/components/ProjectGallery";
-import ProjectDetails from "@/components/ProjectDetails";
-import { projectMedia } from "@/data/project-media";
+import ProjectShowcase from "@/components/ProjectShowcase";
 
 const navItems = [
   { href: "#projetos" },
@@ -76,28 +73,6 @@ function HeroLaptop() {
   );
 }
 
-function ProjectArtwork({ project, onGalleryOpenChange }: { project: Project; onGalleryOpenChange: (open: boolean) => void }) {
-  const { copy } = useLanguage();
-  const media = projectMedia[project.slug];
-  if (media?.screenshots.length) return <ProjectGallery projectName={project.name} screenshots={media.screenshots} demo={media.demo} onOpenChange={onGalleryOpenChange} />;
-  return (
-    <div className={`project-art project-art--${project.art}`} aria-label={`${copy.artLabel} ${project.name}`} role="img">
-      <div className="art-grid" />
-      <div className="art-halo" />
-      <div className="art-panel art-panel--back" />
-      <div className="art-panel art-panel--front">
-        <span className="art-panel-kicker">{project.name}</span>
-        <span className="art-panel-line" />
-        <span className="art-panel-line art-panel-line--short" />
-        <span className="art-panel-mark">W/V</span>
-      </div>
-      <span className="art-cross art-cross--one">+</span>
-      <span className="art-cross art-cross--two">+</span>
-      <span className="art-caption">{copy.artCaption}</span>
-    </div>
-  );
-}
-
 function TechnologyTags({ items, label }: { items: string[]; label: string }) {
   if (!items.length) return null;
   return <ul className="technology-tags" aria-label={label}>{items.map((item) => <li key={item}>{item}</li>)}</ul>;
@@ -120,36 +95,12 @@ function ResumeLinks() {
   );
 }
 
-function ProjectCard({ project, onGalleryOpenChange }: { project: Project; onGalleryOpenChange: (open: boolean) => void }) {
-  const { copy } = useLanguage();
-  return (
-    <article className="project-card" aria-labelledby={`project-${project.slug}`}>
-      <div className="project-card-top">
-        <span>{project.context}</span>
-        <span>{project.category}</span>
-      </div>
-      <ProjectArtwork project={project} onGalleryOpenChange={onGalleryOpenChange} />
-      <div className="project-card-content">
-        {project.details?.length ? <div className="project-title-row">
-          <h3 id={`project-${project.slug}`}>{project.name}</h3>
-          <ProjectDetails project={project} onOpenChange={onGalleryOpenChange} />
-        </div> : <h3 id={`project-${project.slug}`}>{project.name}</h3>}
-        <p className={project.pending ? "project-description project-description--pending" : "project-description"}>{project.description}</p>
-        {project.impact && <p className="project-impact">{project.impact}</p>}
-        <TechnologyTags items={project.technologies} label={`${copy.technologies}: ${project.name}`} />
-      </div>
-    </article>
-  );
-}
-
 export default function Portfolio() {
   const { locale, copy, profile, projects, experiences, education, skillGroups } = useLanguage();
   const rootRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const projectsRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
-  const projectProgressRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -164,8 +115,7 @@ export default function Portfolio() {
     const root = rootRef.current;
     const hero = heroRef.current;
     const projectSection = projectsRef.current;
-    const track = trackRef.current;
-    if (!root || !hero || !projectSection || !track) return;
+    if (!root || !hero || !projectSection) return;
 
     const progressTrigger = ScrollTrigger.create({
       start: 0,
@@ -248,36 +198,6 @@ export default function Portfolio() {
           });
         });
 
-        if (context.conditions?.desktop) {
-          const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 40);
-          gsap.to(track, {
-            x: () => -distance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: projectSection,
-              start: "top top",
-              end: () => `+=${distance() + window.innerHeight * 0.45}`,
-              scrub: 1,
-              pin: true,
-              invalidateOnRefresh: true,
-              anticipatePin: 1,
-              onUpdate: (self) => {
-                if (projectProgressRef.current) {
-                  projectProgressRef.current.style.transform = `scaleX(${self.progress})`;
-                }
-              },
-            },
-          });
-        } else {
-          gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
-            gsap.fromTo(card, { y: 48, opacity: 0 }, {
-              y: 0,
-              opacity: 1,
-              scrollTrigger: { trigger: card, start: "top 94%", end: "top 60%", scrub: true },
-            });
-          });
-        }
-
         ScrollTrigger.refresh();
         return () => {
           gsap.ticker.remove(tick);
@@ -318,7 +238,16 @@ export default function Portfolio() {
         <div className="header-actions">
           <nav className={`site-nav ${menuOpen ? "site-nav--open" : ""}`} aria-label={copy.navigation}>
             {navItems.map((item, index) => (
-              <a href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{copy.nav[index]}</a>
+              <a href={item.href} key={item.href} onClick={(event) => {
+                setMenuOpen(false);
+                const carousel = item.href === "#projetos" ? ScrollTrigger.getById("project-carousel") : undefined;
+                if (carousel) {
+                  event.preventDefault(); event.stopPropagation();
+                  if (window.location.hash !== item.href) window.history.pushState(null, "", item.href);
+                  if (lenisRef.current) lenisRef.current.scrollTo(carousel.start, { duration: .9 });
+                  else window.scrollTo({ top: carousel.start, behavior: "auto" });
+                }
+              }}>{copy.nav[index]}</a>
             ))}
           </nav>
           <ThemeToggle />
@@ -358,7 +287,7 @@ export default function Portfolio() {
         <div className="manifesto-footer"><span>{copy.exploreProjects}</span><span className="line-indicator" /></div>
       </section>
 
-      <section className="projects-section" id="projetos" ref={projectsRef} aria-labelledby="projects-heading">
+      <section className="projects-section projects-section--scroll" id="projetos" ref={projectsRef} aria-labelledby="projects-heading">
         <div className="projects-header">
           <div>
             <p className="section-kicker">{copy.selectedProjects}</p>
@@ -366,12 +295,7 @@ export default function Portfolio() {
           </div>
           <p>{copy.projectsIntro}</p>
         </div>
-        <div className="projects-viewport">
-          <div className="projects-track" ref={trackRef}>
-            {projects.map((project) => <ProjectCard project={project} key={project.slug} onGalleryOpenChange={onGalleryOpenChange} />)}
-          </div>
-        </div>
-        <div className="projects-bottom"><span>{copy.projectScroll}</span><span className="projects-progress"><span ref={projectProgressRef} /></span><span>{projects.length} {copy.projectCount}</span></div>
+        <ProjectShowcase onOpenChange={onGalleryOpenChange} />
       </section>
 
       <section className="about-section" id="sobre" aria-labelledby="about-heading">
